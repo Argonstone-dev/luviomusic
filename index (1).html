@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luvio - Lossless music player for Android</title>
+<meta name="description" content="YouTube Music client for Android with lossless sources and bit-perfect USB DAC output.">
+<meta property="og:title" content="Luvio"><meta property="og:image" content="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/assets/banner.png">
+<link rel="icon" href="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090d;--card:#0f111a;--line:#242836;--text:#eef0f8;--mute:#9298ad;--red:#fa2d48}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background-color:var(--bg);background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:56px 56px;color:var(--text);font:16px/1.6 'Space Grotesk',system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:22px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:22px}
+.brand img{width:44px;height:44px;object-fit:contain}
+header nav{display:flex;gap:20px;color:var(--mute);font-size:14px}
+.hero{padding-top:64px;padding-bottom:40px}
+h1{font-size:clamp(36px,8vw,72px);line-height:1.08;letter-spacing:-.02em;max-width:850px}
+h1 em{color:var(--red);font-style:normal}
+#greet{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;margin-bottom:18px;font-size:14px}
+#greet[hidden]{display:none}
+#greet time{font:12px 'JetBrains Mono',monospace;color:var(--red)}
+.lead{color:var(--mute);max-width:560px;margin:20px 0 28px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{padding:14px 22px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.main{background:var(--red);border-color:var(--red);box-shadow:0 8px 32px #fa2d4855}
+.checks{display:flex;flex-wrap:wrap;gap:8px 24px;list-style:none;margin-top:24px;color:var(--mute);font-size:14px}
+.checks li::before{content:"✓ ";color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--red);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:clamp(20px,5vw,32px)}
+.label,small,.stat span,figcaption{font-family:'JetBrains Mono',monospace;color:var(--mute);font-size:12px}
+.label,.stat span{text-transform:uppercase;letter-spacing:.12em}
+section{padding-top:56px}
+h2{font-size:clamp(26px,5vw,38px);margin-bottom:22px;line-height:1.2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card p{color:var(--mute);font-size:14px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin-top:18px}
+.chips li{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-size:13px}
+.gallery{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px}
+figure{flex:0 0 220px;scroll-snap-align:start;text-align:center}
+figure button{background:none;border:0;cursor:zoom-in;width:100%}
+figure img{width:100%;border-radius:18px;border:1px solid var(--line);display:block}
+dialog{margin:auto;border:0;background:none;max-width:92vw;max-height:92vh}
+dialog img{max-width:92vw;max-height:88vh;border-radius:16px;display:block}
+dialog::backdrop{background:#000d}
+.panel{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:16px;padding:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row small{display:block}.get{color:var(--red);font-weight:700;font-size:14px;white-space:nowrap}
+pre{overflow-x:auto;background:#05060a;border:1px solid var(--line);border-radius:10px;padding:16px;font:13px/1.8 'JetBrains Mono',monospace}
+footer{margin-top:64px;border-top:1px solid var(--line);padding-top:28px;padding-bottom:40px;color:var(--mute);font-size:13px}
+footer a{color:var(--text);text-decoration:underline}
+@media(max-width:600px){header nav a:not(:last-child){display:none}.stat{padding:12px}.stat span{font-size:10px;letter-spacing:.04em}}
+</style></head><body>
+<header class="wrap"><a class="brand" href="#"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/logo.svg" alt="">Luvio</a>
+<nav><a href="#features">Features</a><a href="#screens">Screenshots</a><a href="#download">Download</a><a href="https://github.com/Argonstone-dev/Luvio">GitHub</a></nav></header>
+<main class="wrap">
+<div class="hero"><p id="greet" hidden><span></span><time></time></p>
+<p class="label">Android &amp; Android TV</p>
+<h1>Your music,<br><em>bit for bit.</em></h1>
+<p class="lead">YouTube Music client for Android, with lossless sources and bit-perfect USB DAC output.</p>
+<div class="actions"><a class="btn main" id="main-dl" href="https://github.com/Argonstone-dev/Luvio/releases/latest">Download APK</a><a class="btn" href="https://github.com/Argonstone-dev/Luvio">View on GitHub</a></div>
+<ul class="checks"><li>Open source (GPLv3)</li><li>Hi-Res FLAC</li><li>Bit-perfect USB DAC</li></ul>
+<div class="stats"><div class="stat"><b id="downloads">–</b><span>Downloads</span></div><div class="stat"><b id="version">–</b><span>Latest</span></div><div class="stat"><b id="stars">–</b><span>Stars</span></div></div></div>
+<section id="features"><p class="label">Features</p><h2>Built for people who care about sound</h2><div class="grid"><article class="card"><h3>Lossless sources</h3><p>Tidal, Qobuz (up to Hi-Res FLAC) and Monochrome. Enable each one and set the priority order.</p></article><article class="card"><h3>Bit-perfect output</h3><p>USB DAC direct driver (libusb) on any Android version, AAudio exclusive on supported built-in DACs, or system USB output on Android 14.</p></article><article class="card"><h3>Audio Pipeline</h3><p>Inspect the live path from decoder to output: format, bit depth, sample rate.</p></article><article class="card"><h3>Dolby Atmos</h3><p>Requires a compatible device and audio file.</p></article><article class="card"><h3>DAC volume control</h3><p>Optional support for DACs without hardware volume.</p></article><article class="card"><h3>Lower-spec DAC conversion</h3><p>Optionally converts tracks above your DAC's limit (not bit-perfect).</p></article></div><ul class="chips"><li>YouTube Music search & playback</li><li>Replay: private listening recap</li><li>Word-synced lyrics</li><li>Gapless, crossfade, Radio, Automix</li><li>Background playback</li><li>Offline downloads</li><li>Local library & WebDAV</li><li>Pluggable sources & addons</li><li>Dynamic artwork theming</li><li>Last.fm, ListenBrainz, Discord RPC</li></ul></section>
+<section id="screens"><p class="label">Screenshots</p><h2>See it in action</h2><div class="gallery"><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/home.jpg" aria-label="Enlarge Home"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/home.jpg" alt="Home" loading="lazy"></button><figcaption>Home</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/radio.jpg" aria-label="Enlarge Radio"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/radio.jpg" alt="Radio" loading="lazy"></button><figcaption>Radio</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/localmusic.jpg" aria-label="Enlarge Local Music"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/localmusic.jpg" alt="Local Music" loading="lazy"></button><figcaption>Local Music</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/nowplayinglossless.jpg" aria-label="Enlarge Lossless"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/nowplayinglossless.jpg" alt="Lossless" loading="lazy"></button><figcaption>Lossless</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/nowplayingdolby.jpg" aria-label="Enlarge Dolby Atmos"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/nowplayingdolby.jpg" alt="Dolby Atmos" loading="lazy"></button><figcaption>Dolby Atmos</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/source.jpg" aria-label="Enlarge Sources"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/source.jpg" alt="Sources" loading="lazy"></button><figcaption>Sources</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/playback.jpg" aria-label="Enlarge Playback"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/playback.jpg" alt="Playback" loading="lazy"></button><figcaption>Playback</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/bitperfect.jpg" aria-label="Enlarge Bit-perfect Output"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/bitperfect.jpg" alt="Bit-perfect Output" loading="lazy"></button><figcaption>Bit-perfect Output</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/pipeline.jpg" aria-label="Enlarge Audio Pipeline"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/pipeline.jpg" alt="Audio Pipeline" loading="lazy"></button><figcaption>Audio Pipeline</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/pipeline-output.jpg" aria-label="Enlarge Output Device"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/pipeline-output.jpg" alt="Output Device" loading="lazy"></button><figcaption>Output Device</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/replay.jpg" aria-label="Enlarge Replay"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/replay.jpg" alt="Replay" loading="lazy"></button><figcaption>Replay</figcaption></figure><figure><button type="button" data-full="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/replay-artists.jpg" aria-label="Enlarge Top Artists"><img src="https://raw.githubusercontent.com/Argonstone-dev/Luvio/HEAD/screenshots/replay-artists.jpg" alt="Top Artists" loading="lazy"></button><figcaption>Top Artists</figcaption></figure></div></section>
+<section id="download"><p class="label">Download</p><h2>Pick your build</h2><div class="grid">
+<div class="panel"><h3>Phone</h3><a class="row" data-app="Luvio" data-abi="universal" href="https://github.com/Argonstone-dev/Luvio/releases/latest"><span><b>universal</b><small>Works on all devices</small></span><span class="get">Download</span></a><a class="row" data-app="Luvio" data-abi="arm64-v8a" href="https://github.com/Argonstone-dev/Luvio/releases/latest"><span><b>arm64-v8a</b><small>Most modern phones</small></span><span class="get">Download</span></a><a class="row" data-app="Luvio" data-abi="armeabi-v7a" href="https://github.com/Argonstone-dev/Luvio/releases/latest"><span><b>armeabi-v7a</b><small>Older 32-bit devices</small></span><span class="get">Download</span></a><a class="row" data-app="Luvio" data-abi="x86_64" href="https://github.com/Argonstone-dev/Luvio/releases/latest"><span><b>x86_64</b><small>Emulators and x86</small></span><span class="get">Download</span></a></div><div class="panel"><h3>Android TV</h3><a class="row" data-app="LuvioTV" data-abi="universal" href="https://github.com/Argonstone-dev/Luvio/releases/latest"><span><b>universal</b><small>Works on all devices</small></span><span class="get">Download</span></a><a class="row" data-app="LuvioTV" data-abi="arm64-v8a" href="https://github.com/Argonstone-dev/Luvio/releases/latest"><span><b>arm64-v8a</b><small>Most modern phones</small></span><span class="get">Download</span></a><a class="row" data-app="LuvioTV" data-abi="armeabi-v7a" href="https://github.com/Argonstone-dev/Luvio/releases/latest"><span><b>armeabi-v7a</b><small>Older 32-bit devices</small></span><span class="get">Download</span></a><a class="row" data-app="LuvioTV" data-abi="x86_64" href="https://github.com/Argonstone-dev/Luvio/releases/latest"><span><b>x86_64</b><small>Emulators and x86</small></span><span class="get">Download</span></a></div></div></section>
+<section id="build"><p class="label">Build from source</p><h2>Compile it yourself</h2><pre>git clone https://github.com/Argonstone-dev/Luvio.git
+cd Luvio
+./gradlew :app:assembleProdDebug</pre><p class="lead">Needs JDK 17+, Android SDK and Git. Or fork the repo and run the Build APK workflow in GitHub Actions.</p></section>
+</main>
+<footer class="wrap"><p>Forked from <a href="https://github.com/kushagrasinghx/BitChord">BitChord</a> by kushagrasinghx, now maintained by <a href="https://github.com/Argonstone-dev">Argonstone-dev</a>. <a href="https://github.com/Argonstone-dev/Luvio#credits">Full credits</a> · <a href="https://github.com/Argonstone-dev/Luvio/blob/HEAD/LICENSE">GPLv3</a> · <a href="https://github.com/Argonstone-dev/Luvio/issues">Report a bug</a></p>
+<p style="margin-top:12px">Unofficial project, not affiliated with Google, YouTube, Tidal, Qobuz, Dolby, Apple or Monochrome. Luvio does not host music. <a href="https://github.com/Argonstone-dev/Luvio#disclaimer">Read the disclaimer</a>.</p></footer>
+<dialog id="zoom" aria-label="Screenshot"><img alt="Screenshot"></dialog>
+<script>
+const API="https://api.github.com/repos/Argonstone-dev/Luvio";
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("en-US");
+function render(d){
+  if(d.downloads!=null)$("downloads").textContent=fmt(d.downloads);
+  if(d.stars!=null)$("stars").textContent=fmt(d.stars);
+  if(!d.version)return;
+  $("version").textContent=d.version;
+  document.querySelectorAll(".row").forEach(r=>{
+    const abi=r.dataset.abi,app=r.dataset.app;
+    const a=d.assets.find(x=>x.name.startsWith(app+"-")&&x.name.endsWith(abi+".apk"));
+    if(a){r.href=a.url;r.querySelector(".get").textContent=(a.size/1048576).toFixed(0)+" MB ↓";
+      if(app==="Luvio"&&abi==="universal")$("main-dl").href=a.url;}
+  });
+}
+async function get(u){const r=await fetch(u);if(!r.ok)throw r.status;return r.json()}
+async function load(){
+  let old;
+  try{old=JSON.parse(localStorage.getItem("luvio"))}catch(e){}
+  if(old){render(old);if(Date.now()-old.t<6e5)return}
+  const d={t:Date.now()};
+  try{d.stars=(await get(API)).stargazers_count}catch(e){}
+  try{
+    let all=[];
+    for(let p=1;p<=5;p++){const x=await get(API+"/releases?per_page=100&page="+p);all=all.concat(x);if(x.length<100)break}
+    d.downloads=all.reduce((s,r)=>s+r.assets.filter(a=>a.name.endsWith(".apk")).reduce((t,a)=>t+a.download_count,0),0);
+    const l=all.find(r=>!r.draft&&!r.prerelease);
+    if(l){d.version=l.tag_name;d.assets=l.assets.map(a=>({name:a.name,url:a.browser_download_url,size:a.size}))}
+    render(d);
+    try{localStorage.setItem("luvio",JSON.stringify(d))}catch(e){}
+  }catch(e){render(d)}
+}
+load();
+function greet(){
+  const now=new Date(),h=now.getHours();
+  const i=h<4?0:h<11?1:h<15?2:h<18?3:4;
+  const text=["Up late? 🌙","Good morning ☀️","Good afternoon 🌤️","Good evening 🌇","Good evening 🌙"];
+  const el=$("greet");
+  el.firstElementChild.textContent=text[i];
+  el.lastElementChild.textContent=now.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"});
+  el.hidden=false;
+}
+greet();setInterval(greet,1000);
+document.addEventListener("visibilitychange",greet);
+const z=$("zoom");
+document.querySelectorAll("[data-full]").forEach(b=>b.onclick=()=>{z.firstElementChild.src=b.dataset.full;z.showModal()});
+z.onclick=()=>z.close();
+</script></body></html>
